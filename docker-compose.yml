@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["8080:8080"]
+    environment:
+      Jwt__Key: "n3xM69uVp47SlHi70l/IevB65qQp+oXDkiWHo3JPOZ7mIO9vP1Y52KHn686EoXqK1d72vmPUEWT21KhK0D9wYA=="
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ProductDb
+      DB_USER: root
+      DB_PASSWORD:
+    depends_on:
+      mysql: { condition: service_healthy }
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ProductDb
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports: ["3306:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+volumes:
+  mysql_data:
